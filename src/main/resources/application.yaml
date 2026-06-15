@@ -1,0 +1,48 @@
+spring:
+  application:
+    name: kubernates
+
+  config:
+    import: "aws-parameterstore:/kubedeploy/prod/"
+
+  datasource:
+    url: ${db-url}
+    username: ${db-username}
+    password: ${db-password}
+    driver-class-name: org.postgresql.Driver
+
+  jpa:
+    hibernate:
+      ddl-auto: update        # use 'validate' in production
+    show-sql: false
+    properties:
+      hibernate:
+        format_sql: true
+        # dialect is auto-detected in Hibernate 6 — removed to avoid deprecation warning
+
+cloud:
+  aws:
+    region:
+      static: us-east-1       # change to your actual AWS region
+    credentials:
+      use-default-provider-chain: true
+
+kubedeploy:
+  default-namespace: prod
+  default-cpu-request: 250m
+  default-memory-request: 512Mi
+  prometheus-url: ${prometheus-url}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: always
+
+logging:
+  level:
+    project.kubernates: DEBUG  # matches groupId.artifactId from pom.xml
+    io.fabric8: WARN
